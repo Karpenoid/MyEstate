@@ -1,14 +1,26 @@
 import { Metadata } from "next";
 
+import { ErrorBoundary } from "@/features/ErrorBoundery";
+import { getCityPricePerSqft, getDistrictStats, loadDataset } from "@/modules/valuation/server";
+import { DistrictPrices } from "@/widgets/DistrictPrices";
+
 export const metadata: Metadata = {
   title: "Avg prices by district",
   description: "Average property prices by district",
 };
 
-export default function ResponseHistoryPage() {
+export default function DistrictPricesPage() {
+  const { records } = loadDataset();
+
   return (
     <div className="mt-2 w-full">
-      <h1 className="font-semibold">This is an empty page, what do u wanne see here?)</h1>
+      <ErrorBoundary>
+        <DistrictPrices
+          stats={getDistrictStats(records)}
+          datasetSize={records.length}
+          cityPricePerSqft={getCityPricePerSqft(records)}
+        />
+      </ErrorBoundary>
     </div>
   );
 }

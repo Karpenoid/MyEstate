@@ -1,3 +1,19 @@
+# MyEstate
+
+Web-oriented information system for residential property valuation using machine learning.
+
+- `/` — map and listings of NYC properties with Gemini review and ML price estimate
+- `/valuation-page` — ML price estimator with 80% prediction interval and comparable listings
+- `/research-page` — comparative study of 7 ML models (methodology and results: [docs/ml-research.md](docs/ml-research.md))
+- `/avg-district-page` — price statistics by borough
+
+ML logic lives in the `src/modules/valuation` module. To refresh the training dataset
+(uses `RAPIDAPI_KEY` / `RAPIDAPI_HOST` from `.env`):
+
+```bash
+npm run collect-dataset -- 10
+```
+
 This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
 
 ## Getting Started

@@ -6,6 +6,8 @@ import { ApiEstate, MarketAnalysis, NYInfoType } from "@/shared/types/types";
 interface EstateStore {
   estates: ApiEstate[];
   isLoading: boolean;
+  /** Last loaded page — survives client-side navigation together with `estates` */
+  page: number;
   fetchEstatesAction: ({ page }: { page: number }) => Promise<void>;
 
   searchQuery: string;
@@ -47,6 +49,7 @@ interface EstateStore {
 export const useEstateStore = create<EstateStore>((set, get) => ({
   estates: [],
   isLoading: true,
+  page: 0,
 
   searchQuery: "",
   setSearchQuery: (query) => set({ searchQuery: query }),
@@ -94,19 +97,23 @@ export const useEstateStore = create<EstateStore>((set, get) => ({
   setNyAnalysis: (data) => set({ nyAnalysis: data }),
 
   fetchEstatesAction: async ({ page }) => {
-    // if (get().estates.length > 0) {
-    //   console.log("Not fetchin estates");
-    //   set({ isLoading: false });
-    //   return;
-    // }
+    /** The page is already in the store (e.g. user navigated back to the main page) */
+    if (page <= get().page) {
+      set({ isLoading: false });
+      return;
+    }
 
-    set({ isLoading: true });
+    set({ isLoading: true, page });
     try {
-      console.log("Fetching estates");
       const data = await fetchEstates({ page });
-      const results = Array.isArray(data) ? data : data?.results || [];
-      set({ estates: [...get().estates, ...results] });
+      const results: ApiEstate[] = Array.isArray(data) ? data : data?.results || [];
+
+      /** Merge by id: the API (or mock fallback) can return listings that are already loaded */
+      const known = new Set(get().estates.map((e) => e.id));
+      const fresh = results.filter((e) => !known.has(e.id));
+      set({ estates: [...get().estates, ...fresh] });
     } catch (error) {
+      set({ page: page - 1 });
       console.error("Failed to load data in store:", error);
     } finally {
       set({ isLoading: false });

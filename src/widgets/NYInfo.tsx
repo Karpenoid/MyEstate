@@ -14,7 +14,7 @@ export const NYInfo = () => {
 
   useEffect(() => {
     fetchEstatesAction({ page: 1 });
-  }, []);
+  }, [fetchEstatesAction]);
 
   const handleAnalyze = async () => {
     if (estates.length === 0) return;

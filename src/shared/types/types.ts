@@ -3,6 +3,7 @@ export interface Address {
   street: string;
   city: string;
   state: string;
+  zipcode?: string;
 }
 
 export interface Coordinates {
@@ -50,6 +51,9 @@ export interface ApiEstate {
   daysOnZillow?: number;
   zestimate?: number;
   detailUrl?: string;
+  unformattedPrice?: number;
+  lotAreaValue?: number;
+  lotAreaUnit?: string;
 }
 
 export interface MarketAnalysis {

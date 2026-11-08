@@ -16,6 +16,8 @@ export const FloatingHeader = () => {
   const options = [
     { href: "/ny-info-page", label: "NY Info" },
     { href: "/avg-district-page", label: "District Prices" },
+    { href: "/valuation-page", label: "Valuation" },
+    { href: "/research-page", label: "ML Research" },
   ];
 
   return (
@@ -30,7 +32,7 @@ export const FloatingHeader = () => {
           </Link>
         </h1>
 
-        <div className="order-3 flex w-full items-center justify-center gap-6 md:order-2 md:w-auto">
+        <div className="order-3 flex w-full flex-wrap items-center justify-center gap-x-5 gap-y-2 md:order-2 md:w-auto">
           {options.map(({ href, label }) => {
             const isActive = pathname === href;
             return (

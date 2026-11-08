@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect } from "react";
 
 import EstateBox from "@/features/EstateBox";
 import { useFilteredEstates } from "@/shared/hooks/hooks";
@@ -8,15 +8,14 @@ import { Button } from "@/shared/ui/button";
 import { ScrollArea } from "@/shared/ui/scroll-area";
 
 export const EstateList = () => {
-  const { isLoading, fetchEstatesAction } = useEstateStore();
+  const { isLoading, page, fetchEstatesAction } = useEstateStore();
 
   const filteredEstates = useFilteredEstates();
 
-  const [page, setPage] = useState(1);
-
+  /** No-op when the first page is already in the store */
   useEffect(() => {
-    fetchEstatesAction({ page });
-  }, [page]);
+    fetchEstatesAction({ page: 1 });
+  }, [fetchEstatesAction]);
 
   return (
     <ScrollArea className="border-border/50 bg-background/40 relative mx-auto h-[365px] w-full rounded-[24px] border shadow-sm backdrop-blur-md md:h-auto md:max-h-[525px] [&>[data-radix-scroll-area-viewport]]:max-h-[525px]">
@@ -57,7 +56,7 @@ export const EstateList = () => {
           <Button
             className="w-full rounded-xl"
             disabled={isLoading}
-            onClick={() => setPage((prevState) => prevState + 1)}
+            onClick={() => fetchEstatesAction({ page: page + 1 })}
           >
             Load more
           </Button>

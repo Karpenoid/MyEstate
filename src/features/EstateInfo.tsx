@@ -3,6 +3,7 @@ import Image from "next/image";
 
 import { ExternalLink, MapPin, Sparkles } from "lucide-react";
 
+import { MLEstimate } from "@/features/MLEstimate";
 import { useEstateStore } from "@/shared/store/EstateStore";
 import { Badge } from "@/shared/ui/badge";
 import { Button } from "@/shared/ui/button";
@@ -127,6 +128,7 @@ export const EstateInfo = () => {
                 <span className="font-medium">{estate.daysOnZillow}</span>
               </div>
             </div>
+            <MLEstimate estate={estate} />
             <div className="mt-5 mb-2">
               <Button
                 onClick={() => window.open(estate.detailUrl, "_blank", "noopener,noreferrer")}
