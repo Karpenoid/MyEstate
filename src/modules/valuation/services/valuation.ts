@@ -25,6 +25,17 @@ interface CalibratedModel {
 /** In-memory cache: training ensembles on every request would be wasteful */
 const calibratedCache = new Map<string, CalibratedModel>();
 const bestModelCache = new Map<string, ModelId>();
+/** Cross-validation results reused between model selection and interval calibration */
+const validationCache = new Map<string, ReturnType<typeof crossValidate>>();
+
+const validate = (records: EstateRecord[], modelId: ModelId, signature: string) => {
+  const key = `${modelId}|${signature}`;
+  const cached = validationCache.get(key);
+  if (cached) return cached;
+  const result = crossValidate(records, getModel(modelId), cvOptions);
+  validationCache.set(key, result);
+  return result;
+};
 
 const datasetSignature = (records: EstateRecord[]) => {
   let hash = 5381;
@@ -44,7 +55,7 @@ export const selectBestModel = (records: EstateRecord[]): ModelId => {
 
   const ranking = MODELS.map((model) => ({
     id: model.id,
-    mape: crossValidate(records, model, cvOptions).summary.mean.mape,
+    mape: validate(records, model.id, key).summary.mean.mape,
   })).sort((a, b) => a.mape - b.mape);
 
   bestModelCache.set(key, ranking[0].id);
@@ -52,12 +63,13 @@ export const selectBestModel = (records: EstateRecord[]): ModelId => {
 };
 
 const getCalibratedModel = (records: EstateRecord[], modelId: ModelId): CalibratedModel => {
-  const key = `${modelId}|${datasetSignature(records)}`;
+  const signature = datasetSignature(records);
+  const key = `${modelId}|${signature}`;
   const cached = calibratedCache.get(key);
   if (cached) return cached;
 
   const model = getModel(modelId);
-  const validation = crossValidate(records, model, cvOptions);
+  const validation = validate(records, modelId, signature);
   const calibrated: CalibratedModel = {
     modelId,
     pipeline: new ValuationPipeline(model, "base", cvOptions.seed).fit(records),

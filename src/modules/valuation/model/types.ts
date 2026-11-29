@@ -197,6 +197,35 @@ export interface ResearchReport {
   generatedAt: string;
 }
 
+/** Hyperparameter tuning (grid search with k-fold cross-validation) */
+export type HyperparameterValues = Record<string, number>;
+
+export interface TuningCandidate {
+  params: HyperparameterValues;
+  mape: number;
+  mapeStd: number;
+  r2: number;
+  fitTimeMs: number;
+}
+
+export interface ModelTuningResult {
+  modelId: ModelId;
+  modelName: string;
+  /** Every evaluated combination, sorted by MAPE */
+  candidates: TuningCandidate[];
+  best: TuningCandidate;
+  durationMs: number;
+}
+
+export interface TuningReport {
+  folds: number;
+  seed: number;
+  datasetSize: number;
+  models: ModelTuningResult[];
+  durationMs: number;
+  generatedAt: string;
+}
+
 /** Price estimator */
 export interface Comparable {
   id: string;

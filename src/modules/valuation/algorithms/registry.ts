@@ -4,7 +4,10 @@ import { RegressionTree } from "./tree";
 import { MODEL_NAMES } from "../config/models";
 import { ModelDefinition, ModelId } from "../model/types";
 
-/** Every model predicts log(price); hyperparameters are fixed and documented for the report */
+/**
+ * Every model predicts log(price). Hyperparameters were selected by grid search with 5-fold
+ * cross-validation (seed 7, see algorithms/tuning.ts and /api/valuation/tuning).
+ */
 export const MODELS: ModelDefinition[] = [
   {
     id: "baseline",
@@ -29,37 +32,37 @@ export const MODELS: ModelDefinition[] = [
     name: MODEL_NAMES.ridge,
     family: "linear",
     description: "Linear model with L2 regularization — more stable on small samples",
-    hyperparameters: { λ: 5 },
+    hyperparameters: { λ: 30 },
     scale: true,
-    create: () => new LinearRegression(5),
+    create: () => new LinearRegression(30),
   },
   {
     id: "knn",
     name: MODEL_NAMES.knn,
     family: "instance",
     description: "Distance-weighted average of the most similar listings",
-    hyperparameters: { k: 5, weights: "1 / distance" },
+    hyperparameters: { k: 7, weights: "1 / distance" },
     scale: true,
-    create: () => new KNearestNeighbors(5),
+    create: () => new KNearestNeighbors(7),
   },
   {
     id: "decision-tree",
     name: MODEL_NAMES["decision-tree"],
     family: "tree",
     description: "Single regression tree with variance-reduction splits",
-    hyperparameters: { "max depth": 5, "min leaf": 3 },
+    hyperparameters: { "max depth": 10, "min leaf": 5 },
     scale: false,
-    create: ({ seed }) => new RegressionTree({ maxDepth: 5, minSamplesLeaf: 3, seed }),
+    create: ({ seed }) => new RegressionTree({ maxDepth: 10, minSamplesLeaf: 5, seed }),
   },
   {
     id: "random-forest",
     name: MODEL_NAMES["random-forest"],
     family: "ensemble",
     description: "Bagging of 120 decorrelated trees on bootstrap samples",
-    hyperparameters: { trees: 120, "max depth": 10, "min leaf": 2, "features per split": "1/3" },
+    hyperparameters: { trees: 120, "max depth": 16, "min leaf": 2, "features per split": "1/3" },
     scale: false,
     create: ({ seed }) =>
-      new RandomForest({ trees: 120, maxDepth: 10, minSamplesLeaf: 2, featureShare: 1 / 3, seed }),
+      new RandomForest({ trees: 120, maxDepth: 16, minSamplesLeaf: 2, featureShare: 1 / 3, seed }),
   },
   {
     id: "gradient-boosting",
@@ -67,18 +70,18 @@ export const MODELS: ModelDefinition[] = [
     family: "ensemble",
     description: "Sequential ensemble of shallow trees fitted to residuals",
     hyperparameters: {
-      stages: 250,
-      "learning rate": 0.05,
-      "max depth": 3,
+      stages: 500,
+      "learning rate": 0.03,
+      "max depth": 4,
       "min leaf": 3,
       subsample: 0.8,
     },
     scale: false,
     create: ({ seed }) =>
       new GradientBoosting({
-        stages: 250,
-        learningRate: 0.05,
-        maxDepth: 3,
+        stages: 500,
+        learningRate: 0.03,
+        maxDepth: 4,
         minSamplesLeaf: 3,
         subsample: 0.8,
         seed,
