@@ -58,7 +58,7 @@ export const EstateInfo = () => {
             </Badge>
           </div>
 
-          <ScrollArea className="max-h-[50vh] px-6 py-2">
+          <ScrollArea className="px-6 py-2 [&>[data-slot=scroll-area-viewport]]:max-h-[50vh]">
             <DialogHeader>
               <DialogTitle className="sr-only">Estate Details</DialogTitle>
               <DialogDescription className="sr-only">
